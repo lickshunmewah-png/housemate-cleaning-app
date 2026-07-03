@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f7d57">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cleaning">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Housemate Cleaning Duties</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="cleaning-icon.svg">
+  <link rel="icon" href="cleaning-icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f2;
+      --ink: #222528;
+      --muted: #66706a;
+      --line: #d8ddd2;
+      --panel: #ffffff;
+      --green: #2f7d57;
+      --green-dark: #1f5c3f;
+      --amber: #b56b2b;
+      --blue: #385f8f;
+      --shadow: 0 14px 35px rgba(31, 43, 36, 0.11);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(47, 125, 87, 0.1), transparent 36%),
+        linear-gradient(315deg, rgba(56, 95, 143, 0.11), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 0 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(31, 43, 36, 0.06);
+    }
+
+    .button.primary {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      min-height: 86px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(31, 43, 36, 0.07);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .day-column {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .day-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .count {
+      display: inline-flex;
+      min-width: 72px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #edf4ef;
+      color: var(--green-dark);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .task {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .task.done {
+      border-color: rgba(47, 125, 87, 0.35);
+      background: #f5fbf7;
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: 1fr 132px;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfa;
+      color: var(--ink);
+      padding: 9px 10px;
+      min-width: 0;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.35;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 3px solid rgba(47, 125, 87, 0.16);
+      border-color: var(--green);
+    }
+
+    .task-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .remove {
+      border: 0;
+      background: transparent;
+      color: var(--amber);
+      min-height: 34px;
+      padding: 0 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .add-row {
+      width: calc(100% - 24px);
+      margin: 0 12px 14px;
+      border-style: dashed;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      .summary,
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .task-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .task-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .remove {
+        align-self: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Housemate Cleaning Duties</h1>
+        <p class="subtitle">A simple weekly board for three housemates. Edit duties and names directly, tick finished jobs, and leave a reason when something cannot be completed.</p>
+      </div>
+      <div class="actions">
+        <button class="button" id="resetBtn" type="button">Reset week</button>
+        <button class="button primary" id="addAllBtn" type="button">Add duty</button>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="Weekly summary">
+      <div class="stat">
+        <span>Completed</span>
+        <strong id="doneCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Still open</span>
+        <strong id="openCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>With reasons</span>
+        <strong id="reasonCount">0</strong>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-label="Cleaning duty board"></section>
+  </main>
+
+  <template id="dayTemplate">
+    <article class="day-column">
+      <div class="day-head">
+        <h2></h2>
+        <span class="count"></span>
+      </div>
+      <div class="task-list"></div>
+      <button class="button add-row" type="button">Add duty</button>
+    </article>
+  </template>
+
+  <template id="taskTemplate">
+    <section class="task">
+      <div class="task-grid">
+        <label>
+          Duty
+          <input type="text" data-field="duty" placeholder="Kitchen">
+        </label>
+        <label>
+          Assigned to
+          <input type="text" data-field="person" placeholder="Bobby">
+        </label>
+      </div>
+      <label>
+        Reason if not completed
+        <textarea data-field="reason" placeholder="Add reason here if needed"></textarea>
+      </label>
+      <div class="task-footer">
+        <label class="check">
+          <input type="checkbox" data-field="done">
+          Completed
+        </label>
+        <button class="remove" type="button">Remove</button>
+      </div>
+    </section>
+  </template>
+
+  <script>
+    const storageKey = "housemateCleaningDuties.v1";
+    const days = ["Mon", "Wed", "Fri"];
+    const starterData = {
+      Mon: [
+        { duty: "Kitchen", person: "Bobby", reason: "", done: false },
+        { duty: "Bins", person: "Mia", reason: "", done: false }
+      ],
+      Wed: [
+        { duty: "Bathroom", person: "Sam", reason: "", done: false },
+        { duty: "Vacuum shared areas", person: "Bobby", reason: "", done: false }
+      ],
+      Fri: [
+        { duty: "Kitchen reset", person: "Mia", reason: "", done: false },
+        { duty: "Mop floors", person: "Sam", reason: "", done: false }
+      ]
+    };
+
+    const board = document.querySelector("#board");
+    const dayTemplate = document.querySelector("#dayTemplate");
+    const taskTemplate = document.querySelector("#taskTemplate");
+    const doneCount = document.querySelector("#doneCount");
+    const openCount = document.querySelector("#openCount");
+    const reasonCount = document.querySelector("#reasonCount");
+    const addAllBtn = document.querySelector("#addAllBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+
+    let duties = loadDuties();
+
+    function loadDuties() {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return structuredClone(starterData);
+
+      try {
+        const parsed = JSON.parse(saved);
+        return days.reduce((current, day) => {
+          current[day] = Array.isArray(parsed[day]) ? parsed[day] : [];
+          return current;
+        }, {});
+      } catch {
+        return structuredClone(starterData);
+      }
+    }
+
+    function saveDuties() {
+      localStorage.setItem(storageKey, JSON.stringify(duties));
+      renderSummary();
+    }
+
+    function renderBoard() {
+      board.innerHTML = "";
+
+      days.forEach((day) => {
+        const column = dayTemplate.content.firstElementChild.cloneNode(true);
+        column.querySelector("h2").textContent = day;
+        column.querySelector(".add-row").addEventListener("click", () => addDuty(day));
+
+        const list = column.querySelector(".task-list");
+        duties[day].forEach((task, index) => {
+          list.append(renderTask(day, task, index));
+        });
+
+        board.append(column);
+      });
+
+      renderSummary();
+    }
+
+    function renderTask(day, task, index) {
+      const row = taskTemplate.content.firstElementChild.cloneNode(true);
+      row.classList.toggle("done", Boolean(task.done));
+
+      row.querySelector("[data-field='duty']").value = task.duty;
+      row.querySelector("[data-field='person']").value = task.person;
+      row.querySelector("[data-field='reason']").value = task.reason;
+      row.querySelector("[data-field='done']").checked = task.done;
+
+      row.querySelectorAll("[data-field]").forEach((field) => {
+        const name = field.dataset.field;
+        const eventName = field.type === "checkbox" ? "change" : "input";
+        field.addEventListener(eventName, () => {
+          duties[day][index][name] = field.type === "checkbox" ? field.checked : field.value;
+          row.classList.toggle("done", Boolean(duties[day][index].done));
+          saveDuties();
+        });
+      });
+
+      row.querySelector(".remove").addEventListener("click", () => {
+        duties[day].splice(index, 1);
+        saveDuties();
+        renderBoard();
+      });
+
+      return row;
+    }
+
+    function addDuty(day = "Mon") {
+      duties[day].push({ duty: "New duty", person: "", reason: "", done: false });
+      saveDuties();
+      renderBoard();
+    }
+
+    function renderSummary() {
+      const allTasks = days.flatMap((day) => duties[day]);
+      const done = allTasks.filter((task) => task.done).length;
+      const reasons = allTasks.filter((task) => task.reason.trim()).length;
+
+      doneCount.textContent = done;
+      openCount.textContent = allTasks.length - done;
+      reasonCount.textContent = reasons;
+
+      document.querySelectorAll(".day-column").forEach((column, index) => {
+        const day = days[index];
+        const total = duties[day].length;
+        const complete = duties[day].filter((task) => task.done).length;
+        column.querySelector(".count").textContent = `${complete}/${total}`;
+      });
+    }
+
+    addAllBtn.addEventListener("click", () => addDuty("Mon"));
+
+    resetBtn.addEventListener("click", () => {
+      duties = structuredClone(starterData);
+      saveDuties();
+      renderBoard();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>

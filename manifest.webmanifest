@@ -1,0 +1,18 @@
+{
+  "name": "Housemate Cleaning Duties",
+  "short_name": "Cleaning",
+  "description": "A simple shared cleaning duties board for housemates.",
+  "start_url": "./housemate-cleaning-app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#2f7d57",
+  "icons": [
+    {
+      "src": "cleaning-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

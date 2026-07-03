@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cleaning duties icon">
+  <rect width="512" height="512" rx="96" fill="#2f7d57"/>
+  <path d="M152 344h208l-20 58H172z" fill="#f6f7f2"/>
+  <path d="M184 188h144l32 156H152z" fill="#ffffff"/>
+  <path d="M206 188v-42c0-28 22-50 50-50s50 22 50 50v42" fill="none" stroke="#f6f7f2" stroke-width="30" stroke-linecap="round"/>
+  <path d="M186 236h140M196 286h120" stroke="#2f7d57" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="370" cy="126" r="24" fill="#dca35d"/>
+  <circle cx="402" cy="182" r="14" fill="#dca35d"/>
+</svg>

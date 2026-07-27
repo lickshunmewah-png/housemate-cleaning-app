@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#385f8f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shopping">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Shopping List &amp; Budget</title>
+  <link rel="manifest" href="shopping-manifest.webmanifest">
+  <link rel="apple-touch-icon" href="shopping-icon.svg">
+  <link rel="icon" href="shopping-icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f2;
+      --ink: #222528;
+      --muted: #66706a;
+      --line: #d8ddd2;
+      --panel: #ffffff;
+      --green: #2f7d57;
+      --green-dark: #1f5c3f;
+      --amber: #b56b2b;
+      --red: #b53b2b;
+      --blue: #385f8f;
+      --blue-dark: #294869;
+      --shadow: 0 14px 35px rgba(31, 43, 36, 0.11);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(56, 95, 143, 0.11), transparent 36%),
+        linear-gradient(315deg, rgba(47, 125, 87, 0.1), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 0.98;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 0 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(31, 43, 36, 0.06);
+    }
+
+    .button.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .button.ghost {
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .nav-link {
+      color: var(--blue-dark);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+
+    section.panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    section.panel > h2 {
+      margin: 0 0 4px;
+      font-size: 1.3rem;
+    }
+
+    section.panel > p.hint {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Budget */
+    .budget-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .budget-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .budget-row input[type="number"] {
+      width: 130px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfa;
+      padding: 9px 10px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      min-height: 84px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(31, 43, 36, 0.07);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .stat.warn strong { color: var(--amber); }
+    .stat.over strong { color: var(--red); }
+    .stat.ok strong { color: var(--green-dark); }
+
+    .progress-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #e9ece4;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.over { background: var(--red); }
+
+    .banner {
+      display: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .banner.show { display: block; }
+    .banner.warn { background: #fbeedb; color: var(--amber); border: 1px solid rgba(181, 107, 43, 0.35); }
+    .banner.over { background: #fbe3df; color: var(--red); border: 1px solid rgba(181, 59, 43, 0.35); }
+    .banner.ok { background: #e9f5ee; color: var(--green-dark); border: 1px solid rgba(47, 125, 87, 0.3); }
+
+    /* Stock take */
+    .staple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .staple {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 10px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .staple.needed {
+      border-color: rgba(56, 95, 143, 0.45);
+      background: #eef3f9;
+    }
+
+    .staple .icon {
+      font-size: 1.5rem;
+      width: 30px;
+      text-align: center;
+    }
+
+    .staple .name {
+      flex: 1;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .staple input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .staple .remove-staple {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+
+    .staple .remove-staple:hover { color: var(--red); }
+
+    .staple-add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .staple-add-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfa;
+      padding: 9px 10px;
+    }
+
+    /* Add item form */
+    .add-item-form {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfa;
+    }
+
+    .add-item-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .add-item-form label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .add-item-form input[type="text"],
+    .add-item-form input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 9px 10px;
+      min-width: 0;
+    }
+
+    .icon-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .icon-choice {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-choice.selected {
+      border-color: var(--blue);
+      background: #eef3f9;
+    }
+
+    .icon-choice.photo-thumb {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .icon-choice.photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-btn {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--blue-dark);
+      font-weight: 700;
+    }
+
+    /* Item grid */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .item-card.bought {
+      border-color: rgba(47, 125, 87, 0.35);
+      background: #f5fbf7;
+    }
+
+    .item-card.bought .item-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: #eef1ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      overflow: hidden;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-body {
+      display: grid;
+      gap: 6px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    .item-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .item-fields label {
+      display: grid;
+      gap: 2px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .item-fields input {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 6px;
+      background: #fbfcfa;
+      width: 100%;
+    }
+
+    .item-subtotal {
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-footer .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .item-footer input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .remove-item {
+      border: 0;
+      background: transparent;
+      color: var(--red);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0;
+    }
+
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      .summary { grid-template-columns: 1fr; }
+      .add-item-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .app { width: min(100% - 20px, 1180px); padding-top: 18px; }
+      .item-card { grid-template-columns: 44px 1fr; }
+      .item-thumb { width: 44px; height: 44px; font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Shopping List &amp; Budget</h1>
+        <p class="subtitle">Tick off what you need before you leave, build a picture shopping list, and keep an eye on your budget while you shop.</p>
+        <p><a class="nav-link" href="housemate-cleaning-app.html">&larr; Cleaning Duties app</a></p>
+      </div>
+      <div class="actions">
+        <button class="button" id="newShopBtn" type="button">Start new shop</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-label="Budget">
+      <h2>Budget</h2>
+      <p class="hint">Set your budget and watch the running total as you add items.</p>
+      <div class="budget-row">
+        <label>
+          Budget
+          <input type="number" id="budgetInput" min="0" step="0.01" placeholder="0.00">
+        </label>
+      </div>
+      <div class="summary">
+        <div class="stat">
+          <span>Budget</span>
+          <strong id="budgetStat">$0.00</strong>
+        </div>
+        <div class="stat">
+          <span>List total</span>
+          <strong id="totalStat">$0.00</strong>
+        </div>
+        <div class="stat" id="remainingStatCard">
+          <span id="remainingLabel">Remaining</span>
+          <strong id="remainingStat">$0.00</strong>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="banner" id="budgetBanner"></div>
+    </section>
+
+    <section class="panel" aria-label="Stock take">
+      <h2>Before you leave: stock take</h2>
+      <p class="hint">Check anything you're low on, then send it straight to your shopping list so nothing gets missed.</p>
+      <div class="staple-grid" id="stapleGrid"></div>
+      <div class="actions" style="justify-content:flex-start; margin-bottom: 14px;">
+        <button class="button primary" id="sendStaplesBtn" type="button">Add checked items to shopping list</button>
+      </div>
+      <form class="staple-add-row" id="stapleAddForm">
+        <input type="text" id="stapleNameInput" placeholder="Add a staple you often check for (e.g. Yogurt)" maxlength="40">
+        <button class="button" type="submit">Add to checklist</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Shopping list">
+      <h2>Shopping list</h2>
+      <p class="hint">Add items with a price and quantity. Pick a picture icon or upload your own photo.</p>
+
+      <form class="add-item-form" id="addItemForm">
+        <div class="add-item-grid">
+          <label>
+            Item name
+            <input type="text" id="itemNameInput" placeholder="Bananas" maxlength="40" required>
+          </label>
+          <label>
+            Price each
+            <input type="number" id="itemPriceInput" min="0" step="0.01" placeholder="0.00">
+          </label>
+          <label>
+            Quantity
+            <input type="number" id="itemQtyInput" min="1" step="1" value="1">
+          </label>
+        </div>
+        <div>
+          <label style="margin-bottom:6px;">Picture</label>
+          <div class="icon-picker" id="iconPicker">
+            <button type="button" class="upload-btn" id="uploadPhotoBtn">Upload photo</button>
+            <input type="file" id="photoInput" accept="image/*" hidden>
+          </div>
+        </div>
+        <div class="actions" style="justify-content:flex-start;">
+          <button class="button primary" type="submit">Add to list</button>
+        </div>
+      </form>
+
+      <div class="item-grid" id="itemGrid"></div>
+      <p class="empty-note" id="emptyNote" style="display:none;">Your shopping list is empty. Add an item above or send some staples from your stock take.</p>
+    </section>
+  </main>
+
+  <script>
+    const budgetKey = "shoppingApp.budget.v1";
+    const itemsKey = "shoppingApp.items.v1";
+    const staplesKey = "shoppingApp.staples.v1";
+
+    const iconDictionary = [
+      [["milk"], "🥛"],
+      [["egg", "eggs"], "🥚"],
+      [["banana", "bananas"], "🍌"],
+      [["yogurt", "yoghurt"], "🥣"],
+      [["bread"], "🍞"],
+      [["cheese"], "🧀"],
+      [["butter"], "🧈"],
+      [["coffee"], "☕"],
+      [["tea"], "🍵"],
+      [["rice"], "🍚"],
+      [["pasta", "noodle", "noodles"], "🍝"],
+      [["chicken"], "🍗"],
+      [["beef", "steak", "mince"], "🥩"],
+      [["fish", "salmon", "tuna"], "🐟"],
+      [["apple", "apples"], "🍎"],
+      [["orange", "oranges"], "🍊"],
+      [["tomato", "tomatoes"], "🍅"],
+      [["onion", "onions"], "🧅"],
+      [["garlic"], "🧄"],
+      [["potato", "potatoes"], "🥔"],
+      [["carrot", "carrots"], "🥕"],
+      [["broccoli"], "🥦"],
+      [["lettuce", "salad"], "🥬"],
+      [["avocado"], "🥑"],
+      [["lemon", "lime"], "🍋"],
+      [["water"], "💧"],
+      [["juice"], "🧃"],
+      [["soda", "cola", "soft drink"], "🥤"],
+      [["beer"], "🍺"],
+      [["wine"], "🍷"],
+      [["chocolate"], "🍫"],
+      [["cereal"], "🥣"],
+      [["toilet paper", "loo roll"], "🧻"],
+      [["paper towel", "tissue"], "🧻"],
+      [["soap", "dish soap", "detergent"], "🧼"],
+      [["mushroom", "mushrooms"], "🍄"],
+      [["nuts", "peanuts", "almonds"], "🥜"],
+      [["honey"], "🍯"],
+      [["pepper", "capsicum"], "🫑"],
+      [["oil", "olive oil"], "🫒"],
+      [["flour"], "🌾"],
+      [["salt", "sugar"], "🧂"],
+      [["pizza"], "🍕"],
+      [["cake"], "🍰"],
+      [["ice cream"], "🍨"]
+    ];
+
+    const quickIcons = ["🥛", "🥚", "🍌", "🍞", "🧀", "🥩", "🍗", "🍎", "🥦", "🧻", "🧼", "🛒"];
+
+    const defaultStaples = [
+      "Milk", "Eggs", "Bread", "Bananas", "Yogurt", "Butter",
+      "Cheese", "Coffee", "Toilet paper", "Dish soap"
+    ].map((name) => ({ id: makeId(), name, icon: findIcon(name), needed: false }));
+
+    function makeId() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function findIcon(name) {
+      const lower = name.trim().toLowerCase();
+      for (const [keywords, icon] of iconDictionary) {
+        if (keywords.some((word) => lower.includes(word))) return icon;
+      }
+      return "🛒";
+    }
+
+    function money(value) {
+      const num = Number.isFinite(value) ? value : 0;
+      return "$" + num.toFixed(2);
+    }
+
+    function loadJSON(key, fallback) {
+      const saved = localStorage.getItem(key);
+      if (!saved) return fallback;
+      try {
+        const parsed = JSON.parse(saved);
+        return parsed;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let budget = Number(localStorage.getItem(budgetKey)) || 0;
+    let items = loadJSON(itemsKey, []);
+    let staples = loadJSON(staplesKey, defaultStaples);
+    let selectedIcon = quickIcons[quickIcons.length - 1];
+    let selectedPhoto = null;
+
+    const budgetInput = document.querySelector("#budgetInput");
+    const budgetStat = document.querySelector("#budgetStat");
+    const totalStat = document.querySelector("#totalStat");
+    const remainingStat = document.querySelector("#remainingStat");
+    const remainingLabel = document.querySelector("#remainingLabel");
+    const remainingStatCard = document.querySelector("#remainingStatCard");
+    const progressFill = document.querySelector("#progressFill");
+    const budgetBanner = document.querySelector("#budgetBanner");
+
+    const stapleGrid = document.querySelector("#stapleGrid");
+    const sendStaplesBtn = document.querySelector("#sendStaplesBtn");
+    const stapleAddForm = document.querySelector("#stapleAddForm");
+    const stapleNameInput = document.querySelector("#stapleNameInput");
+
+    const addItemForm = document.querySelector("#addItemForm");
+    const itemNameInput = document.querySelector("#itemNameInput");
+    const itemPriceInput = document.querySelector("#itemPriceInput");
+    const itemQtyInput = document.querySelector("#itemQtyInput");
+    const iconPicker = document.querySelector("#iconPicker");
+    const uploadPhotoBtn = document.querySelector("#uploadPhotoBtn");
+    const photoInput = document.querySelector("#photoInput");
+    const itemGrid = document.querySelector("#itemGrid");
+    const emptyNote = document.querySelector("#emptyNote");
+    const newShopBtn = document.querySelector("#newShopBtn");
+
+    function saveBudget() {
+      localStorage.setItem(budgetKey, String(budget));
+    }
+
+    function saveItems() {
+      localStorage.setItem(itemsKey, JSON.stringify(items));
+    }
+
+    function saveStaples() {
+      localStorage.setItem(staplesKey, JSON.stringify(staples));
+    }
+
+    // --- Icon picker ---
+    function renderIconPicker() {
+      iconPicker.querySelectorAll(".icon-choice").forEach((node) => node.remove());
+
+      quickIcons.forEach((icon) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "icon-choice" + (!selectedPhoto && selectedIcon === icon ? " selected" : "");
+        btn.textContent = icon;
+        btn.addEventListener("click", () => {
+          selectedIcon = icon;
+          selectedPhoto = null;
+          renderIconPicker();
+        });
+        iconPicker.insertBefore(btn, uploadPhotoBtn);
+      });
+
+      if (selectedPhoto) {
+        const thumb = document.createElement("button");
+        thumb.type = "button";
+        thumb.className = "icon-choice photo-thumb selected";
+        const img = document.createElement("img");
+        img.src = selectedPhoto;
+        thumb.append(img);
+        iconPicker.insertBefore(thumb, uploadPhotoBtn);
+      }
+    }
+
+    itemNameInput.addEventListener("input", () => {
+      if (selectedPhoto) return;
+      selectedIcon = findIcon(itemNameInput.value || "");
+      renderIconPicker();
+    });
+
+    uploadPhotoBtn.addEventListener("click", () => photoInput.click());
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 96;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.max(size / img.width, size / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+          selectedPhoto = canvas.toDataURL("image/jpeg", 0.75);
+          renderIconPicker();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // --- Budget ---
+    function renderBudget() {
+      budgetInput.value = budget ? budget : "";
+      const total = items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+      const remaining = budget - total;
+      const pct = budget > 0 ? Math.min((total / budget) * 100, 100) : 0;
+
+      budgetStat.textContent = money(budget);
+      totalStat.textContent = money(total);
+
+      progressFill.style.width = pct + "%";
+      progressFill.classList.remove("warn", "over");
+      remainingStatCard.classList.remove("ok", "warn", "over");
+      budgetBanner.classList.remove("show", "ok", "warn", "over");
+
+      if (budget <= 0) {
+        remainingLabel.textContent = "Remaining";
+        remainingStat.textContent = money(0);
+      } else if (total > budget) {
+        remainingLabel.textContent = "Over budget by";
+        remainingStat.textContent = money(total - budget);
+        progressFill.classList.add("over");
+        remainingStatCard.classList.add("over");
+        budgetBanner.textContent = `You're over budget by ${money(total - budget)}.`;
+        budgetBanner.classList.add("show", "over");
+      } else if (total >= budget * 0.9) {
+        remainingLabel.textContent = "Remaining";
+        remainingStat.textContent = money(remaining);
+        progressFill.classList.add("warn");
+        remainingStatCard.classList.add("warn");
+        budgetBanner.textContent = `Heads up — only ${money(remaining)} left before you hit your budget.`;
+        budgetBanner.classList.add("show", "warn");
+      } else {
+        remainingLabel.textContent = "Remaining";
+        remainingStat.textContent = money(remaining);
+        remainingStatCard.classList.add("ok");
+      }
+    }
+
+    budgetInput.addEventListener("input", () => {
+      budget = Number(budgetInput.value) || 0;
+      saveBudget();
+      renderBudget();
+    });
+
+    // --- Stock take / staples ---
+    function renderStaples() {
+      stapleGrid.innerHTML = "";
+      staples.forEach((staple) => {
+        const row = document.createElement("div");
+        row.className = "staple" + (staple.needed ? " needed" : "");
+
+        const icon = document.createElement("span");
+        icon.className = "icon";
+        icon.textContent = staple.icon;
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = staple.name;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = staple.needed;
+        checkbox.addEventListener("change", (event) => {
+          event.stopPropagation();
+          staple.needed = checkbox.checked;
+          row.classList.toggle("needed", staple.needed);
+          saveStaples();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-staple";
+        remove.textContent = "✕";
+        remove.title = "Remove from checklist";
+        remove.addEventListener("click", (event) => {
+          event.stopPropagation();
+          staples = staples.filter((s) => s.id !== staple.id);
+          saveStaples();
+          renderStaples();
+        });
+
+        row.addEventListener("click", (event) => {
+          if (event.target === checkbox || event.target === remove) return;
+          checkbox.checked = !checkbox.checked;
+          checkbox.dispatchEvent(new Event("change"));
+        });
+
+        row.append(icon, name, checkbox, remove);
+        stapleGrid.append(row);
+      });
+    }
+
+    stapleAddForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = stapleNameInput.value.trim();
+      if (!name) return;
+      staples.push({ id: makeId(), name, icon: findIcon(name), needed: false });
+      saveStaples();
+      renderStaples();
+      stapleNameInput.value = "";
+      stapleNameInput.focus();
+    });
+
+    sendStaplesBtn.addEventListener("click", () => {
+      const checked = staples.filter((s) => s.needed);
+      if (checked.length === 0) return;
+
+      checked.forEach((staple) => {
+        const existing = items.find((item) => item.name.toLowerCase() === staple.name.toLowerCase() && !item.bought);
+        if (existing) {
+          existing.qty = (Number(existing.qty) || 0) + 1;
+        } else {
+          items.push({
+            id: makeId(),
+            name: staple.name,
+            icon: staple.icon,
+            photo: null,
+            price: 0,
+            qty: 1,
+            bought: false
+          });
+        }
+        staple.needed = false;
+      });
+
+      saveItems();
+      saveStaples();
+      renderStaples();
+      renderItems();
+      renderBudget();
+    });
+
+    // --- Shopping list items ---
+    function renderItems() {
+      itemGrid.innerHTML = "";
+      emptyNote.style.display = items.length ? "none" : "block";
+
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (item.bought ? " bought" : "");
+
+        const thumb = document.createElement("div");
+        thumb.className = "item-thumb";
+        if (item.photo) {
+          const img = document.createElement("img");
+          img.src = item.photo;
+          thumb.append(img);
+        } else {
+          thumb.textContent = item.icon || "🛒";
+        }
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const name = document.createElement("span");
+        name.className = "item-name";
+        name.textContent = item.name;
+        const remove = document.createElement("button");
+        remove.className = "remove-item";
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          items = items.filter((i) => i.id !== item.id);
+          saveItems();
+          renderItems();
+          renderBudget();
+        });
+        top.append(name, remove);
+
+        const fields = document.createElement("div");
+        fields.className = "item-fields";
+
+        const priceLabel = document.createElement("label");
+        priceLabel.textContent = "Price each";
+        const priceInput = document.createElement("input");
+        priceInput.type = "number";
+        priceInput.min = "0";
+        priceInput.step = "0.01";
+        priceInput.value = item.price;
+        priceInput.addEventListener("input", () => {
+          item.price = Number(priceInput.value) || 0;
+          saveItems();
+          subtotal.textContent = money((Number(item.price) || 0) * (Number(item.qty) || 0));
+          renderBudget();
+        });
+        priceLabel.append(priceInput);
+
+        const qtyLabel = document.createElement("label");
+        qtyLabel.textContent = "Qty";
+        const qtyInput = document.createElement("input");
+        qtyInput.type = "number";
+        qtyInput.min = "1";
+        qtyInput.step = "1";
+        qtyInput.value = item.qty;
+        qtyInput.addEventListener("input", () => {
+          item.qty = Number(qtyInput.value) || 0;
+          saveItems();
+          subtotal.textContent = money((Number(item.price) || 0) * (Number(item.qty) || 0));
+          renderBudget();
+        });
+        qtyLabel.append(qtyInput);
+
+        fields.append(priceLabel, qtyLabel);
+
+        const subtotal = document.createElement("div");
+        subtotal.className = "item-subtotal";
+        subtotal.textContent = money((Number(item.price) || 0) * (Number(item.qty) || 0));
+
+        const footer = document.createElement("div");
+        footer.className = "item-footer";
+        const checkLabel = document.createElement("label");
+        checkLabel.className = "check";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = item.bought;
+        checkbox.addEventListener("change", () => {
+          item.bought = checkbox.checked;
+          card.classList.toggle("bought", item.bought);
+          saveItems();
+        });
+        checkLabel.append(checkbox, document.createTextNode("In cart"));
+        footer.append(checkLabel);
+
+        body.append(top, fields, subtotal, footer);
+        card.append(thumb, body);
+        itemGrid.append(card);
+      });
+    }
+
+    addItemForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = itemNameInput.value.trim();
+      if (!name) return;
+
+      items.push({
+        id: makeId(),
+        name,
+        icon: selectedPhoto ? null : selectedIcon,
+        photo: selectedPhoto,
+        price: Number(itemPriceInput.value) || 0,
+        qty: Number(itemQtyInput.value) || 1,
+        bought: false
+      });
+
+      saveItems();
+      renderItems();
+      renderBudget();
+
+      itemNameInput.value = "";
+      itemPriceInput.value = "";
+      itemQtyInput.value = "1";
+      selectedPhoto = null;
+      selectedIcon = quickIcons[quickIcons.length - 1];
+      photoInput.value = "";
+      renderIconPicker();
+      itemNameInput.focus();
+    });
+
+    newShopBtn.addEventListener("click", () => {
+      if (items.length === 0) return;
+      if (!confirm("Start a new shop? This clears your current shopping list (staples checklist is kept).")) return;
+      items = [];
+      saveItems();
+      renderItems();
+      renderBudget();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./shopping-service-worker.js").catch(() => {});
+      });
+    }
+
+    renderIconPicker();
+    renderBudget();
+    renderStaples();
+    renderItems();
+  </script>
+</body>
+</html>

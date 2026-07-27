@@ -1,0 +1,18 @@
+{
+  "name": "Shopping List & Budget",
+  "short_name": "Shopping",
+  "description": "A picture shopping list with a budget calculator and a pre-shop stock take checklist.",
+  "start_url": "./shopping-list-app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#385f8f",
+  "icons": [
+    {
+      "src": "shopping-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
